@@ -34,7 +34,7 @@ def run(archive, contract, db_settings, tmp_path):
 def test_migration_bootstrap(db):
     assert (
         db.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-        == "eb3717d79960"
+        == "8c2f4a6d9e10"
     )
     assert db.execute("SELECT postgis_version()").fetchone()[0]
     assert (

@@ -28,7 +28,7 @@ def test_empty_database_migration_chain(db, db_settings):
     finally:
         engine.dispose()
     assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (
-        "eb3717d79960",
+        "8c2f4a6d9e10",
     )
     assert db.execute(
         "SELECT table_name FROM information_schema.tables WHERE table_schema='etl'"
