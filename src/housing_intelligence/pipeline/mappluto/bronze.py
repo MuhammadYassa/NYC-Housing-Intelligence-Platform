@@ -1,29 +1,7 @@
-import hashlib
-from collections.abc import Iterator
 from pathlib import Path
 from zipfile import ZipFile
+from ..files import calculate_sha256 as calculate_sha256
 from .errors import MissingGeodatabase
-
-
-def read_in_chunks(path: Path, chunk_size: int) -> Iterator[bytes]:
-    """Yield file bytes in chunks so large source files stay out of memory."""
-    with path.open("rb") as file:
-        while True:
-            chunk = file.read(chunk_size)
-            if not chunk:
-                break
-            yield chunk
-
-
-def calculate_sha256(path: Path) -> str:
-    """Return the source file's SHA-256 hex digest for etl.import_runs."""
-    # The checksum identifies the exact file contents behind an import,
-    # even when the source filename or release label stays the same.
-    sha256_hash = hashlib.sha256()
-    # Read 1 MiB at a time to keep memory use independent of the file size.
-    for chunk in read_in_chunks(path, 1024 * 1024):
-        sha256_hash.update(chunk)
-    return sha256_hash.hexdigest().upper()
 
 
 def verify_bronze_artifact(

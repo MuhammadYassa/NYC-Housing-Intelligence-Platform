@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 mappluto-automation = "housing_intelligence.pipeline.mappluto.automation:main"
+hpd-violations = "housing_intelligence.pipeline.hpd_violations.job:main"
 
 [project.optional-dependencies]
 dev = [
@@ -34,6 +35,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "housing_intelligence.pipeline.mappluto" = ["*.sql"]
+"housing_intelligence.pipeline.hpd_violations" = ["*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

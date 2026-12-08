@@ -70,7 +70,7 @@ def db(db_settings):
     with connect(db_settings) as conn:
         conn.execute("DROP TABLE IF EXISTS staging.mappluto_source")
         conn.execute(
-            "TRUNCATE silver.tax_lots, silver.hpd_violations, "
+            "TRUNCATE staging.hpd_violations, silver.tax_lots, silver.hpd_violations, "
             "etl.import_runs RESTART IDENTITY"
         )
         yield conn

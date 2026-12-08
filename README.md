@@ -209,7 +209,13 @@ nyc-housing-intelligence/
 └── pyproject.toml                    # Python package, tooling, dependencies
 ```
 
-*The automation modules listed above are part of the upcoming combined code-and-README push.*
+## HPD violations ingestion
+
+HPD violations ingestion now supports initial local/downloaded CSV loads and
+incremental API updates through shared streaming COPY, validation, and atomic
+silver merges. See [HPD operations and data contract](docs/hpd-violations.md)
+for commands, conservative initial watermarks, warnings, and resource limits.
+HPD complaints, scheduling, and source deletion reconciliation remain planned.
 
 ## Roadmap
 
@@ -226,7 +232,7 @@ The next work is organized as small, independently testable features rather than
 
 ### Phase 2 — Multi-source housing data ⏳
 
-- [ ] Ingest HPD violations and complaints using validated incremental loads
+- [x] Ingest HPD violations using validated incremental loads
 - [ ] Add DOB permit/activity data and relevant 311 complaints
 - [ ] Incorporate DOF property/tax data and ACS neighborhood context
 - [ ] Build a reliable address ↔ **BBL/BIN** resolver across agency datasets

@@ -3,6 +3,7 @@
 The caller owns the connection and decides when to commit or roll back.
 """
 
+from datetime import datetime
 from pathlib import Path
 
 import psycopg
@@ -17,8 +18,10 @@ def create_import_run(
     dataset_name: str,
     pipeline_version: str,
     source_version: str,
-    raw_file_path: Path,
+    raw_file_path: Path | None,
     checksum_sha256: str | None,
+    *,
+    source_dataset_id: str | None = None,
 ) -> int:
     """Start an import and return its ID for progress updates and silver rows."""
     # Keep the file path and checksum alongside the source and pipeline versions
@@ -36,7 +39,7 @@ def create_import_run(
         )
         VALUES (
             %s,
-            NULL,
+            %s,
             %s,
             %s,
             %s,
@@ -47,10 +50,11 @@ def create_import_run(
         """,
         (
             dataset_name,
+            source_dataset_id,
             pipeline_version,
             source_version,
             ImportRunStatus.STARTED.value,
-            str(raw_file_path),
+            str(raw_file_path) if raw_file_path is not None else None,
             checksum_sha256,
         ),
     ).fetchone()
@@ -95,19 +99,29 @@ def complete_import_run(
     updated_count: int,
     rejected_count: int,
     unchanged_count: int = 0,
+    *,
+    watermark: datetime | None = None,
 ) -> None:
     """Finish a successful import with row counts supplied by the pipeline."""
     result = conn.execute(
         """
-        UPDATE etl.import_runs
+        UPDATE etl.import_runs AS current_run
         SET status = %s,
         completed_at = clock_timestamp(),
         inserted_count = %s,
         updated_count = %s,
         rejected_count = %s,
         unchanged_count = %s,
-        error_message = NULL
+        error_message = NULL,
+        watermark = COALESCE(%s, current_run.watermark)
         WHERE id = %s AND status NOT IN ('COMPLETED', 'FAILED')
+          AND NOT EXISTS (
+              SELECT 1 FROM etl.import_runs AS previous
+              WHERE previous.dataset_name = current_run.dataset_name
+                AND previous.source_dataset_id IS NOT DISTINCT FROM current_run.source_dataset_id
+                AND previous.status = 'COMPLETED'
+                AND previous.watermark > %s
+          )
         """,
         (
             ImportRunStatus.COMPLETED.value,
@@ -115,11 +129,27 @@ def complete_import_run(
             updated_count,
             rejected_count,
             unchanged_count,
+            watermark,
             run_id,
+            watermark,
         ),
     )
     if result.rowcount != 1:
-        raise RuntimeError(f"Import run {run_id} was not found.")
+        raise RuntimeError(f"Import run {run_id} is terminal, missing, or would move its watermark backward")
+
+
+def latest_successful_watermark(
+    conn: psycopg.Connection, dataset_name: str, source_dataset_id: str
+) -> datetime | None:
+    """Caller holds the dataset lock when coordinating a new extraction window."""
+    row = conn.execute(
+        """SELECT max(watermark) FROM etl.import_runs
+           WHERE dataset_name = %s AND source_dataset_id = %s
+             AND status = 'COMPLETED'""",
+        (dataset_name, source_dataset_id),
+    ).fetchone()
+    assert row is not None
+    return row[0]
 
 
 def fail_import_run(
