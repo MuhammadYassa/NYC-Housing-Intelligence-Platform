@@ -7,14 +7,14 @@ from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from collections.abc import Generator, Iterator
+from collections.abc import Generator
 from typing import cast
 
 import psycopg
 
 from ...config import Settings
 from ...database import connect
-from ...models.status import ImportRunStatus
+from ..status import ImportRunStatus
 from ..files import calculate_sha256
 from ..import_runs import (
     complete_import_run,

@@ -315,7 +315,7 @@ def test_partial_load_cannot_promote(
 def test_terminal_outcome_cannot_be_reopened(
     db, db_settings, job_source, archive, contract, tmp_path
 ):
-    from housing_intelligence.models.status import ImportRunStatus
+    from housing_intelligence.pipeline.status import ImportRunStatus
     from housing_intelligence.pipeline.import_runs import (
         fail_import_run,
         update_import_status,

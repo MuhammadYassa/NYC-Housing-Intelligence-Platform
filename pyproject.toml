@@ -15,7 +15,8 @@ dependencies = [
     "alembic>=1.16,<2.0",
     "pydantic-settings>=2.0,<3.0",
     "requests>=2.32,<3.0",
-    "beautifulsoup4>=4.13,<5"
+    "beautifulsoup4>=4.13,<5",
+    "fastapi[standard]>=0.168.5",
 ]
 
 [project.scripts]

@@ -14,7 +14,7 @@ from psycopg.pq import TransactionStatus
 
 from ...config import Settings
 from ...database import connect
-from ...models.status import ImportRunStatus
+from ..status import ImportRunStatus
 from ..import_runs import (
     complete_import_run,
     create_import_run,

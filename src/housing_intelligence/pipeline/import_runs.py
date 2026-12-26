@@ -10,7 +10,7 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from ..models.status import ImportRunStatus
+from .status import ImportRunStatus
 
 
 def create_import_run(
